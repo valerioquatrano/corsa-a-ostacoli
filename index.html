@@ -799,9 +799,9 @@ function showWin(){
  show('win');fanfare();setTimeout(fanfare,900);
 }
 $('winx').onclick=()=>show('end');
-$('eh').onclick=menu;$('hm').onclick=menu;
-$('er').onclick=()=>startLevel(lvl);
-$('en').onclick=()=>{const dopo=()=>startLevel(Math.min(LC.length-1,lvl+1)),n=lezAttesa;if(n!=null){lezAttesa=null;save.lez2[n]=1;store();lezione(n,dopo)}else dopo()};
+$('eh').onclick=()=>conLezione(menu);$('hm').onclick=menu;
+$('er').onclick=()=>conLezione(()=>startLevel(lvl));
+$('en').onclick=()=>conLezione(()=>startLevel(Math.min(LC.length-1,lvl+1)));
 
 
 /* ---------- lezioni sui loop: si guardano e si ascoltano, niente domande ---------- */
@@ -1061,10 +1061,11 @@ function lezione(n,poi){
  let i=0;const mio=LZ;const passo=()=>{if(LZ!==mio)return;if(i<LFR[n].length){const f=LFR[n][i];$('lzs').innerHTML=SCENE[n][i++]();$('lzs').setCurrentTime(0);$('lzt').textContent=f;lezSuona(f,passo)}else $('lzgo').classList.add('on')};
  passo();
 }
-$('lzx').onclick=()=>$('lzgo').onclick();
+$('lzx').onclick=()=>{lezFerma();$('lez').classList.remove('on');menu()};   // lo stop esce al menu, non passa al livello dopo
 $('lzgo').onclick=()=>{const p=LZ&&LZ.poi;lezFerma();$('lez').classList.remove('on');if(p)p()};
 $('snd').addEventListener('click',()=>{if(mute&&LZ&&LZ.src){try{LZ.src.stop()}catch(e){}}});
 let lezAttesa=null;
+function conLezione(az){const n=lezAttesa;if(n!=null){lezAttesa=null;save.lez2=save.lez2||[];save.lez2[n]=1;store();lezione(n,az)}else az()}
 function lezioneDiLivello(l){lezAttesa=null;const n=LDOPO[l];if(n===undefined)return;save.lez2=save.lez2||[];lezAttesa=n;
  setTimeout(()=>{if(lezAttesa!==n||state!=='end'||lvl!==l)return;lezAttesa=null;save.lez2[n]=1;store();lezione(n)},700)}
 
