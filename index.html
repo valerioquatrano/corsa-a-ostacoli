@@ -180,8 +180,8 @@ button:focus-visible{outline:4px solid #ffd23f;outline-offset:3px}
 <div id="sem" class="ov"><div class="sem"><i></i><i></i><i></i></div></div>
 <div id="splash" class="on"><div id="spsc"></div><button id="spgo" aria-label="Gioca"><svg viewBox="0 0 32 32"><path d="M10 5l16 11-16 11z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></button></div>
 <div id="menu" class="ov"><div class="card">
- <div class="top"><div class="tes" id="tes"></div><div class="wkw"><button id="wkb" class="wkb" aria-label="Premio della settimana"></button><span class="wkl">Premio</span></div></div>
- <div class="hats" id="hats"></div>
+ <div class="top"><div class="tes" id="tes"></div><div class="wkw" style="display:none"><button id="wkb" class="wkb" aria-label="Premio della settimana"></button><span class="wkl">Premio</span></div></div>
+ <div class="hats" id="hats" style="display:none"></div>
  <div class="how" id="how"></div>
  <div id="lv" class="lv"></div>
 </div></div>
@@ -312,7 +312,7 @@ function build(i){
 }
 
 // b = stelle per livello, t = tesoro (monete totali), w = premi settimanali ritirati, hats = cappelli vinti, hat = cappello indossato
-let save={b:LC.map(()=>0),t:0,w:{n:0,last:0},hats:[],hat:0};
+let save={b:LC.map(()=>0),t:0,w:{n:0,last:0},hats:[],hat:0};window.addEventListener('load',()=>{save.hat=0});
 try{const s=JSON.parse(localStorage.getItem('fermaevai'));if(s&&Array.isArray(s.b)){while(s.b.length<LC.length)s.b.push(0);save=Object.assign(save,s);if(!save.w)save.w={n:0,last:0};if(!Array.isArray(save.hats))save.hats=[]}}catch(e){}
 function store(){try{localStorage.setItem('fermaevai',JSON.stringify(save))}catch(e){}}
 
@@ -727,7 +727,7 @@ const wr=n=>WR[n]||{c:500};
 // numero della settimana (cambia ogni lunedì, ora locale)
 function weekNo(){const d=new Date(),day=Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);return Math.floor((day+3)/7)}
 function dayInWeek(){const d=new Date();return(d.getDay()+6)%7}  // 0 = lunedì ... 6 = domenica
-const weekReady=()=>save.w.last!==weekNo();
+const weekReady=()=>false;
 const giftHTML=r=>r.h?`<span class="hat">${HATBEAN(r.h)}</span>`:`<span class="c">${COINI}${r.c}</span>`;
 function renderWeek(){
  const n=save.w.n,ready=weekReady(),a=Math.max(0,n-(ready?1:2)),rows=[];
