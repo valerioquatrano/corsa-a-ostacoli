@@ -171,7 +171,7 @@ button:focus-visible{outline:4px solid #ffd23f;outline-offset:3px}
 </head>
 <body>
 <canvas id="c"></canvas>
-<button class="btn" id="hm" aria-label="Menu" style="display:none"><svg viewBox="0 0 32 32"><path d="M4 15 16 4l12 11v13H20v-8h-8v8H4z" fill="#ff8a1a" stroke="#c45a00" stroke-width="2.5" stroke-linejoin="round"/></svg></button>
+<button class="btn" id="hm" aria-label="Stop" style="display:none"><svg viewBox="0 0 32 32"><rect x="6" y="6" width="20" height="20" rx="4" fill="#e8413c"/></svg></button>
 <button class="btn" id="snd" aria-label="Audio"><svg viewBox="0 0 32 32"><path d="M5 12h6l7-6v20l-7-6H5z" fill="#1f7fd6"/><g id="wv" fill="none" stroke="#1f7fd6" stroke-width="2.6" stroke-linecap="round"><path d="M22 11q3 5 0 10"/><path d="M25 7q6 9 0 18"/></g><g id="mx" stroke="#e8413c" stroke-width="3" stroke-linecap="round" style="display:none"><path d="M22 12l7 8M29 12l-7 8"/></g></svg></button>
 <div id="pig"><span id="pigi"></span><b id="cn">0</b></div>
 <button id="jb" aria-label="Salta"><svg viewBox="0 0 64 64"><path d="M14 40l18-18 18 18" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -214,6 +214,7 @@ button:focus-visible{outline:4px solid #ffd23f;outline-offset:3px}
  </div>
 </div></div>
 <div id="lez"><svg id="lzs" viewBox="0 0 480 270"></svg><div id="lzt"></div>
+ <button class="btn" id="lzx" aria-label="Stop" style="left:12px;z-index:9"><svg viewBox="0 0 32 32"><rect x="7" y="7" width="18" height="18" rx="3" fill="#e8413c"/></svg></button>
  <button class="big b3" id="lzgo" aria-label="Avanti"><svg viewBox="0 0 32 32"><path d="M10 5l16 11-16 11z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></button></div>
 <script>
 {
@@ -804,7 +805,7 @@ function showWin(){
 $('winx').onclick=()=>show('end');
 $('eh').onclick=menu;$('hm').onclick=menu;
 $('er').onclick=()=>startLevel(lvl);
-$('en').onclick=()=>startLevel(Math.min(LC.length-1,lvl+1));
+$('en').onclick=()=>{const dopo=()=>startLevel(Math.min(LC.length-1,lvl+1)),n=lezAttesa;if(n!=null){lezAttesa=null;save.lez2[n]=1;store();lezione(n,dopo)}else dopo()};
 
 
 /* ---------- lezioni sui loop: si guardano e si ascoltano, niente domande ---------- */
@@ -1064,10 +1065,12 @@ function lezione(n,poi){
  let i=0;const mio=LZ;const passo=()=>{if(LZ!==mio)return;if(i<LFR[n].length){const f=LFR[n][i];$('lzs').innerHTML=SCENE[n][i++]();$('lzs').setCurrentTime(0);$('lzt').textContent=f;lezSuona(f,passo)}else $('lzgo').classList.add('on')};
  passo();
 }
+$('lzx').onclick=()=>$('lzgo').onclick();
 $('lzgo').onclick=()=>{const p=LZ&&LZ.poi;lezFerma();$('lez').classList.remove('on');if(p)p()};
 $('snd').addEventListener('click',()=>{if(mute&&LZ&&LZ.src){try{LZ.src.stop()}catch(e){}}});
-function lezioneDiLivello(l){const n=LDOPO[l];if(n===undefined)return;save.lez2=save.lez2||[];if(save.lez2[n])return;
- setTimeout(()=>{if(state!=='end'||lvl!==l)return;save.lez2[n]=1;store();lezione(n)},2200)}
+let lezAttesa=null;
+function lezioneDiLivello(l){lezAttesa=null;const n=LDOPO[l];if(n===undefined)return;save.lez2=save.lez2||[];lezAttesa=n;
+ setTimeout(()=>{if(lezAttesa!==n||state!=='end'||lvl!==l)return;lezAttesa=null;save.lez2[n]=1;store();lezione(n)},700)}
 
 /* ---------- comandi: tieni premuto = corri, lascia = fermati, tasto verde = salta ---------- */
 const sync=()=>{hold=ptrs.size>0||keyHold};
